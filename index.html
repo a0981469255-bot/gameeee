@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>今日人格抽選機</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: radial-gradient(circle at top,#2b2d42,#0f0f1a);
+    color: white;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100vh;
+    text-align: center;
+}
+
+h1 { margin-bottom: 5px; }
+
+.subtitle {
+    opacity: 0.7;
+    margin-bottom: 30px;
+}
+
+/* 卡片 */
+.card {
+    width: 320px;
+    height: 180px;
+    border-radius: 20px;
+    background: rgba(255,255,255,0.08);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    padding: 20px;
+    box-shadow: 0 0 20px rgba(255,255,255,0.1);
+    transform-style: preserve-3d;
+    transition: transform 0.6s;
+}
+
+.card.flip {
+    transform: rotateY(180deg);
+}
+
+/* 按鈕 */
+button {
+    margin-top: 20px;
+    padding: 12px 18px;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    font-size: 15px;
+}
+
+#drawBtn { background:#ff4ecd; color:white; }
+#resetBtn { background:#4ecdc4; color:white; }
+
+.small {
+    margin-top: 15px;
+    opacity: 0.7;
+    font-size: 13px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🎲 今日人格抽選機</h1>
+<div class="subtitle">今天的你，可以不是同一個版本</div>
+
+<div class="card" id="card">
+點擊抽取今日人格
+</div>
+
+<button id="drawBtn">🎴 抽取今日人格</button>
+<button id="resetBtn">🔁 重置</button>
+
+<div class="small" id="status"></div>
+
+<script>
+// ===== 人格資料 =====
+const outer = ["冷靜觀察型","社交發光型","低存在感型","幽默搗蛋型","神秘沉默型"];
+const inner = ["慢慢來派","衝刺爆發派","隨機切換派","放空漂浮派","高敏感接收派"];
+const world = ["一切都很好玩","世界像電影"];
+
+// ===== 每日限制 =====
+const todayKey = "personality_" + new Date().toDateString();
+
+// ===== DOM =====
+const card = document.getElementById("card");
+const status = document.getElementById("status");
+
+// ===== 抽卡動畫 =====
+function sleep(ms){ return new Promise(r => setTimeout(r,ms)); }
+
+async function draw() {
+
+    if (localStorage.getItem(todayKey)) {
+        card.innerHTML = localStorage.getItem(todayKey);
+        status.innerText = "你今天已經抽過了 🌙";
+        return;
+    }
+
+    // 翻牌動畫
+    card.classList.add("flip");
+    card.innerHTML = "抽取中...";
+    await sleep(800);
+
+    const o = outer[Math.floor(Math.random()*outer.length)];
+    const i = inner[Math.floor(Math.random()*inner.length)];
+    const w = world[Math.floor(Math.random()*world.length)];
+
+    await sleep(500);
+    card.classList.remove("flip");
+
+    const result =
+        `✨ 今日人格<br><br>
+        <b>${o}</b><br>＋<br>
+        <b>${i}</b><br>＋<br>
+        <b>${w}</b>`;
+
+    card.innerHTML = result;
+
+    localStorage.setItem(todayKey, result);
+
+    status.innerText = "已記錄今日人格 ✔";
+}
+
+// ===== 重置 =====
+function reset() {
+    localStorage.removeItem(todayKey);
+    card.innerHTML = "點擊抽取今日人格";
+    status.innerText = "已重置";
+}
+
+// ===== 綁定 =====
+document.getElementById("drawBtn").onclick = draw;
+document.getElementById("resetBtn").onclick = reset;
+
+// ===== 自動讀取今日結果 =====
+if (localStorage.getItem(todayKey)) {
+    card.innerHTML = localStorage.getItem(todayKey);
+    status.innerText = "今天已抽過 🌙";
+}
+</script>
+
+</body>
+</html>
